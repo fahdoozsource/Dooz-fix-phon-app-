@@ -27,6 +27,7 @@ import {
   updateDiagnosticSessionOutcome,
 } from './lib/firebase';
 import { UI_STRINGS } from './lib/i18n';
+import { diagnoseRequest } from './lib/api';
 import {
   compareSemver,
   getInstalledAppVersion,
@@ -237,16 +238,12 @@ function DooZAppContent() {
       setLoadingChat(true);
       setChatError(null);
       try {
-        const res = await fetch('/api/diagnose/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            device: targetDevice,
-            history: nextHistory,
-            liveReport: reportOverride !== undefined ? reportOverride : liveReport,
-            clientVerifiedFixes: verifiedFixes.slice(0, 20),
-            language: activeLang,
-          }),
+        const res = await diagnoseRequest('chat', {
+          device: targetDevice,
+          history: nextHistory,
+          liveReport: reportOverride !== undefined ? reportOverride : liveReport,
+          clientVerifiedFixes: verifiedFixes.slice(0, 20),
+          language: activeLang,
         });
         const data = await res.json();
         if (!res.ok) {
@@ -339,16 +336,12 @@ function DooZAppContent() {
     setLoadingPlan(true);
     setChatError(null);
     try {
-      const res = await fetch('/api/diagnose/plan', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          device,
-          history: messages,
-          liveReport,
-          clientVerifiedFixes: verifiedFixes.slice(0, 20),
-          language: lang,
-        }),
+      const res = await diagnoseRequest('plan', {
+        device,
+        history: messages,
+        liveReport,
+        clientVerifiedFixes: verifiedFixes.slice(0, 20),
+        language: lang,
       });
       const data = await res.json();
       if (!res.ok) {
