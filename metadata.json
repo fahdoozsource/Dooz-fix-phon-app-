@@ -1,0 +1,6 @@
+{
+  "name": "DooZ FIX PHONE",
+  "description": "Precision mobile phone diagnostics, live hardware scanning, and community-trained repair playbooks.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
