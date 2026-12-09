@@ -369,6 +369,41 @@ async function startServer() {
 
   const app = express();
   app.use(express.json({ limit: '1mb' }));
+  app.set('trust proxy', 1);
+
+  // حدود الحماية على التشخيص (بتحمي مفتاح Gemini): 40 طلب/ساعة و12 تشخيص جديد/يوم لكل IP.
+  // بتتخزن في الذاكرة بس، فبتتصفّر لو السيرفر اتعاد تشغيله.
+  const HOUR = 60 * 60 * 1000;
+  const DAY_MS = 24 * HOUR;
+  const hourHits = new Map<string, { n: number; reset: number }>();
+  const dayHits = new Map<string, { n: number; reset: number }>();
+  const bump = (m: Map<string, { n: number; reset: number }>, k: string, win: number) => {
+    const now = Date.now();
+    let h = m.get(k);
+    if (!h || h.reset <= now) {
+      h = { n: 0, reset: now + win };
+      m.set(k, h);
+    }
+    h.n += 1;
+    if (m.size > 5000) for (const [kk, v] of m) if (v.reset <= now) m.delete(kk);
+    return h;
+  };
+  const diagLimiter = (req: Request, res: Response, next: () => void) => {
+    const lang = req.body && req.body.language === 'en' ? 'en' : 'ar';
+    const ip = req.ip || 'unknown';
+    const reject = (code: string, ar: string, en: string, retryAt: number) => {
+      res.status(429).json({ error: lang === 'en' ? en : ar, code, retryAfterSec: Math.max(1, Math.ceil((retryAt - Date.now()) / 1000)) });
+    };
+    const hr = bump(hourHits, ip, HOUR);
+    if (hr.n > 40) return reject('rate', 'الطلبات كتير في وقت قصير. استنى شوية وجرّب تاني.', 'Too many requests. Please wait a bit and try again.', hr.reset);
+    const hist = req.body && Array.isArray(req.body.history) ? req.body.history : [];
+    if (req.path === '/chat' && hist.length <= 1) {
+      const d = bump(dayHits, ip, DAY_MS);
+      if (d.n > 12) return reject('limit', 'وصلت للحد اليومي للتشخيص. جرّب بكرة.', 'Daily diagnosis limit reached. Try again tomorrow.', d.reset);
+    }
+    next();
+  };
+  app.use('/api/diagnose', diagLimiter);
 
   app.get('/api/app-version', (req: Request, res: Response) => {
     const currentVersion =
