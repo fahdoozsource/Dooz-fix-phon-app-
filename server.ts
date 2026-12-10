@@ -546,6 +546,35 @@ async function startServer() {
     });
   });
 
+
+  // === ربط الأبليكيشن بمحرك الموقع (الوكلاء + الداتا) — لو الـ Worker مش متاح بنرجع للمحرك المحلي ===
+  const WORKER_URL = (process.env.WORKER_URL || 'https://dooz-fix-phone.fahdooz.workers.dev').replace(/\/$/, '');
+  const viaWorker = async (
+    path: string,
+    req: Request,
+    payload: Record<string, unknown>,
+  ): Promise<{ status: number; data: any } | null> => {
+    const key = (process.env.APP_API_KEY || '').trim();
+    if (!key) return null;
+    try {
+      const r = await fetch(WORKER_URL + path, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-App-Key': key,
+          'X-Client-IP': String(req.ip || ''),
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(50000),
+      });
+      const data = await r.json().catch(() => null);
+      if (!data || r.status >= 500 || r.status === 401 || r.status === 403 || r.status === 503) return null;
+      return { status: r.status, data };
+    } catch {
+      return null;
+    }
+  };
+
   app.post('/api/diagnose/chat', async (req: Request, res: Response) => {
     try {
       const { device, history, liveReport, clientVerifiedFixes, language } = req.body as {
@@ -564,6 +593,13 @@ async function startServer() {
       }
 
       const safeHistory = Array.isArray(history) ? history : [];
+      {
+        const w = await viaWorker('/api/app/chat', req, { device, history: safeHistory, language: activeLang, sessionId: (req.body as any).sessionId });
+        if (w) {
+          res.status(w.status).json(w.data);
+          return;
+        }
+      }
       const allFixes = mergeKnowledgeSources(ensureFixesFile(), clientVerifiedFixes);
       const relevantFixes = findRelevantFixes(allFixes, device, safeHistory);
 
@@ -735,6 +771,13 @@ async function startServer() {
       }
 
       const safeHistory = Array.isArray(history) ? history : [];
+      {
+        const w = await viaWorker('/api/app/plan', req, { device, history: safeHistory, language: activeLang });
+        if (w) {
+          res.status(w.status).json(w.data);
+          return;
+        }
+      }
       const allFixes = mergeKnowledgeSources(ensureFixesFile(), clientVerifiedFixes);
       const relevantFixes = findRelevantFixes(allFixes, device, safeHistory);
 

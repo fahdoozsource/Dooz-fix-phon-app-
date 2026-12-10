@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Activity,
   ArrowUpCircle,
@@ -226,6 +226,8 @@ function DooZAppContent() {
     setTimeout(() => setJustUpdatedNotice(false), 4500);
   };
 
+  const sessionIdRef = useRef<string>('');
+
   const callDiagnosticAgent = useCallback(
     async (
       targetDevice: DeviceSelection,
@@ -246,9 +248,11 @@ function DooZAppContent() {
             liveReport: reportOverride !== undefined ? reportOverride : liveReport,
             clientVerifiedFixes: verifiedFixes.slice(0, 20),
             language: activeLang,
+            sessionId: sessionIdRef.current || undefined,
           }),
         });
         const data = await res.json();
+        if (typeof data.sessionId === 'string' && data.sessionId) sessionIdRef.current = data.sessionId;
         if (!res.ok) {
           throw new Error(data.error || 'Diagnostic agent failed to respond.');
         }
@@ -281,6 +285,7 @@ function DooZAppContent() {
   );
 
   const handleStartDiagnosis = (selection: DeviceSelection) => {
+    sessionIdRef.current = '';
     setDevice(selection);
     setMessages([]);
     setRepairPlan(null);
