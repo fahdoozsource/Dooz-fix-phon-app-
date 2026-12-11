@@ -195,7 +195,7 @@ export const KnowledgeScreen: React.FC<KnowledgeScreenProps> = ({
               <button
                 type="button"
                 onClick={onSignIn}
-                className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 text-white text-xs font-semibold hover:from-blue-500 hover:to-sky-400 transition-all flex items-center justify-center gap-2"
+                className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 text-white text-xs font-semibold hover:from-blue-500 hover:to-sky-400 transition-colors flex items-center justify-center gap-2"
               >
                 <LogIn className="w-4 h-4 shrink-0" />
                 <span>{t.signInGoogleBtn}</span>

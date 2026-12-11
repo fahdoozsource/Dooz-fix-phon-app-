@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Activity,
   ArrowUpCircle,
@@ -23,11 +23,10 @@ import {
   signInWithGoogle,
   signOutUser,
   subscribeToAuth,
-  testFirestoreConnection,
   updateDiagnosticSessionOutcome,
-} from './lib/firebase';
+} from './lib/firebaseLazy';
 import { UI_STRINGS } from './lib/i18n';
-import { diagnoseRequest } from './lib/api';
+import { brainOn, diagnoseRequest } from './lib/api';
 import {
   compareSemver,
   getInstalledAppVersion,
@@ -75,6 +74,8 @@ function getInitialLanguage(): AppLanguage {
 function DooZAppContent() {
   const [lang, setLang] = useState<AppLanguage>(getInitialLanguage);
   const [screen, setScreen] = useState<AppScreen>('home');
+  // Signed session token from the Worker: proves this diagnosis was already counted against the daily limit.
+  const sessionRef = useRef('');
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
 
@@ -136,6 +137,7 @@ function DooZAppContent() {
   }, [lang]);
 
   const checkRemoteVersion = useCallback(async (currentVer: string) => {
+    if (brainOn) return; // APK build: no app server, nothing to check
     try {
       const res = await fetch(`/api/app-version?current=${encodeURIComponent(currentVer)}`);
       if (!res.ok) return;
@@ -154,7 +156,7 @@ function DooZAppContent() {
   const refreshKnowledge = useCallback(async () => {
     try {
       const [serverRes, firestoreFixes] = await Promise.all([
-        fetch('/api/knowledge').then((r) => (r.ok ? r.json() : { fixes: [] })),
+        (brainOn ? Promise.resolve({ fixes: [] }) : fetch('/api/knowledge').then((r) => (r.ok ? r.json() : { fixes: [] }))),
         fetchPublicVerifiedFixes().catch(() => [] as VerifiedFixRecord[]),
       ]);
       const serverFixes: VerifiedFixRecord[] = Array.isArray(serverRes?.fixes)
@@ -170,7 +172,6 @@ function DooZAppContent() {
   }, []);
 
   useEffect(() => {
-    void testFirestoreConnection();
     const unsub = subscribeToAuth((nextUser, ready) => {
       setUser(nextUser);
       setAuthReady(ready);
@@ -244,8 +245,10 @@ function DooZAppContent() {
           liveReport: reportOverride !== undefined ? reportOverride : liveReport,
           clientVerifiedFixes: verifiedFixes.slice(0, 20),
           language: activeLang,
+          sessionId: sessionRef.current || undefined,
         });
         const data = await res.json();
+        if (typeof data.sessionId === 'string' && data.sessionId) sessionRef.current = data.sessionId;
         if (!res.ok) {
           throw new Error(data.error || 'Diagnostic agent failed to respond.');
         }
@@ -342,8 +345,10 @@ function DooZAppContent() {
         liveReport,
         clientVerifiedFixes: verifiedFixes.slice(0, 20),
         language: lang,
+        sessionId: sessionRef.current || undefined,
       });
       const data = await res.json();
+      if (typeof data.sessionId === 'string' && data.sessionId) sessionRef.current = data.sessionId;
       if (!res.ok) {
         throw new Error(data.error || 'Could not compile repair steps.');
       }
@@ -504,13 +509,14 @@ function DooZAppContent() {
     setFeedbackMessage(null);
     setFirestoreSynced(false);
     setPendingFirestoreFix(null);
+    sessionRef.current = ''; // a new diagnosis counts again
     setScreen('home');
   };
 
   return (
     <div className="min-h-screen flex flex-col text-slate-100 pb-20 md:pb-6">
       {/* Dark Glassmorphic Header */}
-      <header className="bg-[#070B17]/80 backdrop-blur-xl border-b border-white/10 sticky top-0 z-30">
+      <header className="bg-[#070B17]/95 border-b border-white/10 sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 flex items-center justify-between gap-4 sm:gap-8">
           <button
             type="button"
@@ -598,7 +604,7 @@ function DooZAppContent() {
               <button
                 type="button"
                 onClick={handleSignIn}
-                className="min-h-[36px] px-3 py-1 rounded-lg bg-gradient-to-r from-blue-600 to-sky-500 text-white text-xs font-semibold hover:from-blue-500 hover:to-sky-400 transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="min-h-[36px] px-3 py-1 rounded-lg bg-gradient-to-r from-blue-600 to-sky-500 text-white text-xs font-semibold hover:from-blue-500 hover:to-sky-400 transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <LogIn className="w-3.5 h-3.5 shrink-0" />
                 <span>{t.nav.signIn}</span>
@@ -631,7 +637,7 @@ function DooZAppContent() {
               <button
                 type="button"
                 onClick={handleApplyAppUpdate}
-                className="min-h-[40px] px-4 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 text-white text-xs font-semibold hover:from-blue-500 hover:to-sky-400 transition-all whitespace-nowrap"
+                className="min-h-[40px] px-4 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 text-white text-xs font-semibold hover:from-blue-500 hover:to-sky-400 transition-colors whitespace-nowrap"
               >
                 {t.update.updateNow}
               </button>
@@ -721,7 +727,7 @@ function DooZAppContent() {
       {/* Mobile Bottom Glassmorphic Thumb Bar (<= 15% mobile viewport) */}
       <nav
         aria-label="Mobile Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#070B17]/88 backdrop-blur-xl border-t border-white/10 pb-safe"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#070B17]/97 border-t border-white/10 pb-safe"
       >
         <div className={`grid ${repairPlan ? 'grid-cols-4' : 'grid-cols-3'} h-14 items-center`}>
           <button

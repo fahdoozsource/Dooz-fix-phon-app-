@@ -49,7 +49,7 @@ export class ErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={this.handleReset}
-              className="w-full min-h-[48px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 text-white text-sm font-semibold hover:from-blue-500 hover:to-sky-400 transition-all flex items-center justify-center gap-2 whitespace-nowrap"
+              className="w-full min-h-[48px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 text-white text-sm font-semibold hover:from-blue-500 hover:to-sky-400 transition-colors flex items-center justify-center gap-2 whitespace-nowrap"
             >
               <RotateCcw className="w-4 h-4 shrink-0" />
               <span>{t.recoverBtn}</span>

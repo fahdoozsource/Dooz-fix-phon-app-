@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, Check, Cpu, Smartphone, Wrench } from 'lucide-react';
 import { FAULT_CATEGORIES, PHONE_CATALOG } from '../lib/deviceCatalog';
+import heroImg from '../assets/images/diagnostic_workbench_hero_1796510388380.jpg';
 import { FAULT_I18N, UI_STRINGS } from '../lib/i18n';
 import type { AppLanguage, DeviceSelection, FaultCategory, VerifiedFixRecord } from '../types';
 
@@ -104,7 +105,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   key={item.brand}
                   type="button"
                   onClick={() => handleSelectBrand(item.brand)}
-                  className={`min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all flex items-center justify-between whitespace-nowrap ${
+                  className={`min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-colors flex items-center justify-between whitespace-nowrap ${
                     selected
                       ? 'bg-gradient-to-r from-blue-600/90 to-sky-500/90 border-sky-400/50 text-white shadow-md shadow-blue-950/50'
                       : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'
@@ -173,7 +174,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   key={item.category}
                   type="button"
                   onClick={() => setFaultCategory(item.category)}
-                  className={`min-h-[50px] px-3.5 py-2 rounded-xl text-start border transition-all ${
+                  className={`min-h-[50px] px-3.5 py-2 rounded-xl text-start border transition-colors ${
                     selected
                       ? 'bg-sky-500/15 border-sky-400/50 text-white'
                       : 'bg-white/[0.04] border-white/10 text-slate-300 hover:bg-white/[0.08]'
@@ -235,7 +236,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         {/* Primary Gradient CTA */}
         <button
           type="submit"
-          className="w-full min-h-[48px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 text-white text-sm font-semibold hover:from-blue-500 hover:to-sky-400 active:scale-[0.99] transition-all shadow-lg shadow-blue-950/60 flex items-center justify-center gap-2 whitespace-nowrap"
+          className="w-full min-h-[48px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 text-white text-sm font-semibold hover:from-blue-500 hover:to-sky-400 active:scale-[0.99] transition-colors shadow-lg shadow-blue-950/60 flex items-center justify-center gap-2 whitespace-nowrap"
         >
           <span>{t.startAgentBtn}</span>
           <ArrowRight className="w-4 h-4 shrink-0 rtl:rotate-180" />
@@ -248,7 +249,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="aspect-video w-full bg-slate-950 relative overflow-hidden">
             {!heroImgFailed ? (
               <img
-                src="/src/assets/images/diagnostic_workbench_hero_1796510388380.jpg"
+                src={heroImg}
+                loading="lazy"
+                decoding="async"
                 alt="Smartphone hardware diagnostic workbench with multimeter probe and ESD mat"
                 referrerPolicy="no-referrer"
                 onError={() => setHeroImgFailed(true)}

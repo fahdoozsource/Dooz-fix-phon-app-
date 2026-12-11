@@ -12,6 +12,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { UI_STRINGS } from '../lib/i18n';
+import portImg from '../assets/images/hardware_port_inspection_1796510389043.jpg';
 import type {
   AppLanguage,
   DeviceSelection,
@@ -99,7 +100,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
         {/* Amber Safety Notice */}
         <div
           role="alert"
-          className="bg-amber-500/12 border border-amber-400/35 backdrop-blur-md rounded-2xl p-4 text-amber-100"
+          className="bg-amber-500/12 border border-amber-400/35 rounded-2xl p-4 text-amber-100"
         >
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
@@ -147,7 +148,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                   type="button"
                   onClick={() => onToggleStep(step.stepNumber)}
                   aria-pressed={checked}
-                  className={`w-full min-h-[56px] text-start rounded-xl p-3.5 border transition-all flex items-start gap-3 ${
+                  className={`w-full min-h-[56px] text-start rounded-xl p-3.5 border transition-colors flex items-start gap-3 ${
                     checked
                       ? 'bg-emerald-500/12 border-emerald-400/40'
                       : 'bg-white/[0.04] border-white/10 hover:bg-white/[0.08]'
@@ -226,7 +227,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
               <button
                 type="button"
                 onClick={onStartNewRepair}
-                className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 text-white text-xs font-semibold hover:from-blue-500 hover:to-sky-400 transition-all"
+                className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 text-white text-xs font-semibold hover:from-blue-500 hover:to-sky-400 transition-colors"
               >
                 {t.startAnotherBtn}
               </button>
@@ -253,7 +254,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
                 type="button"
                 disabled={feedbackState === 'saving'}
                 onClick={() => onSubmitFeedback('resolved')}
-                className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white text-sm font-semibold hover:from-emerald-500 hover:to-teal-400 disabled:opacity-50 transition-all flex items-center justify-center gap-2 whitespace-nowrap"
+                className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white text-sm font-semibold hover:from-emerald-500 hover:to-teal-400 disabled:opacity-50 transition-colors flex items-center justify-center gap-2 whitespace-nowrap"
               >
                 {feedbackState === 'saving' ? (
                   <Loader2 className="w-4 h-4 animate-spin shrink-0" />
@@ -281,7 +282,9 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
           <div className="aspect-[4/3] w-full bg-slate-950 relative">
             {!portImgFailed ? (
               <img
-                src="/src/assets/images/hardware_port_inspection_1796510389043.jpg"
+                src={portImg}
+                loading="lazy"
+                decoding="async"
                 alt="Close-up reference of smartphone USB-C port and battery ribbon connector"
                 referrerPolicy="no-referrer"
                 onError={() => setPortImgFailed(true)}

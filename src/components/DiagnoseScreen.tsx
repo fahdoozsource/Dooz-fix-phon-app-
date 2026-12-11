@@ -204,7 +204,7 @@ export const DiagnoseScreen: React.FC<DiagnoseScreenProps> = ({
             type="button"
             onClick={onGeneratePlan}
             disabled={loadingPlan || loadingChat}
-            className={`w-full min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 whitespace-nowrap ${
+            className={`w-full min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors flex items-center justify-center gap-2 whitespace-nowrap ${
               readyForPlan
                 ? 'bg-gradient-to-r from-blue-600 to-sky-500 text-white hover:from-blue-500 hover:to-sky-400 shadow-lg shadow-blue-950/60'
                 : 'bg-white/5 text-slate-200 border border-white/10 hover:bg-white/10'
